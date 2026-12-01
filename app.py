@@ -7,7 +7,6 @@ from sklearn.metrics import accuracy_score, classification_report, confusion_mat
 from sklearn.model_selection import train_test_split
 import streamlit as st
 
-# Konfigurasi Halaman
 st.set_page_config(
     page_title='Prediksi Cuaca Soe - NTT', page_icon='🌤️', layout='wide'
 )
@@ -15,7 +14,6 @@ st.set_page_config(
 
 @st.cache_data
 def load_data():
-  # Cek path otomatis agar aman saat dijalankan di lokal maupun Streamlit Cloud
   base_dir = os.path.dirname(os.path.abspath(__file__))
   file_path = os.path.join(base_dir, 'data', 'cuaca_soe.csv')
   return pd.read_csv(file_path).dropna()
@@ -48,7 +46,7 @@ df = load_data()
 artefak = train_and_load_model(df)
 model = artefak['model']
 
-# --- NAVIGASI SIDEBAR DENGAN IKON MENARIK ---
+# --- NAVIGASI SIDEBAR ---
 st.sidebar.markdown('# 🌤️ Cuaca Soe, NTT')
 st.sidebar.caption('📍 Kabupaten Timor Tengah Selatan')
 st.sidebar.markdown('---')
@@ -89,12 +87,13 @@ if menu == '🏠 Home':
   col_kiri, col_kanan = st.columns([1.3, 1])
   with col_kiri:
     st.subheader('📖 Latar Belakang')
-    st.write("""
-        Kota Soe merupakan ibu kota Kabupaten Timor Tengah Selatan (TTS), Provinsi Nusa Tenggara Timur, 
-        yang terletak di wilayah pegunungan Pulau Timor. Karakteristik topografi dataran tinggi membuat 
-        perubahan suhu udara, kelembapan, serta intensitas curah hujan harian di wilayah ini sangat dinamis 
-        dibandingkan daerah pesisir NTT lainnya.
-        """)
+    st.write(
+        'Kota Soe merupakan ibu kota Kabupaten Timor Tengah Selatan (TTS),'
+        ' Provinsi Nusa Tenggara Timur, yang terletak di wilayah pegunungan'
+        ' Pulau Timor. Karakteristik topografi dataran tinggi membuat perubahan'
+        ' suhu udara, kelembapan, serta intensitas curah hujan harian di'
+        ' wilayah ini sangat dinamis dibandingkan daerah pesisir NTT lainnya.'
+    )
 
     st.subheader('🎯 Tujuan Sistem')
     st.markdown("""
@@ -279,11 +278,28 @@ elif menu == '🔮 Prediction':
 # --- HALAMAN 7: CONCLUSION ---
 elif menu == '📝 Conclusion':
   st.title('📝 Kesimpulan & Saran Pengembangan')
-  st.markdown(f"""
-    ### ✅ Kesimpulan
-    1. Sistem prediksi cuaca untuk wilayah dataran tinggi Kota Soe, NTT berhasil dibangun menggunakan algoritma **Random Forest Classifier** dengan tingkat akurasi pengujian sebesar **{artefak['akurasi']:.2%}**.
-    2. Variabel **curah hujan** dan **kelembapan udara** merupakan indikator paling dominan dalam membedakan kondisi cuaca *Cerah*, *Berawan*, dan *Hujan* di Kabupaten Timor Tengah Selatan.
-    3. Aplikasi interaktif berbasis Streamlit memudahkan pengguna melakukan eksplorasi data historis hingga simulasi prediksi cuaca secara langsung.
-    
-    ### 🚀 Saran Pengembangan
-    * **Integrasi Data Real-Time:** Menghubungkan aplikasi dengan API prakiraan cuaca harian BMKG untuk pembaruan otomatis.
+  akurasi_persen = f"{artefak['akurasi']:.2%}"
+  st.subheader('✅ Kesimpulan')
+  st.write(
+      '1. Sistem prediksi cuaca untuk wilayah dataran tinggi Kota Soe, NTT'
+      ' berhasil dibangun menggunakan algoritma Random Forest Classifier'
+      f' dengan tingkat akurasi pengujian sebesar {akurasi_persen}.'
+  )
+  st.write(
+      '2. Variabel curah hujan dan kelembapan udara merupakan indikator paling'
+      ' dominan dalam membedakan kondisi cuaca Cerah, Berawan, dan Hujan di'
+      ' Kabupaten Timor Tengah Selatan.'
+  )
+  st.write(
+      '3. Aplikasi interaktif berbasis Streamlit memudahkan pengguna melakukan'
+      ' eksplorasi data historis hingga simulasi prediksi cuaca secara'
+      ' langsung.'
+  )
+
+  st.subheader('🚀 Saran Pengembangan')
+  st.write(
+      '- Integrasi Data Real-Time: Menghubungkan aplikasi dengan API prakiraan'
+      ' cuaca harian BMKG untuk pembaruan otomatis.'
+  )
+  st.write(
+      '- Penambahan Parameter: Menambahkan variabel tekanan udara dan radiasi'
