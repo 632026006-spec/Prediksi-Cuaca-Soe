@@ -278,28 +278,15 @@ elif menu == '🔮 Prediction':
 # --- HALAMAN 7: CONCLUSION ---
 elif menu == '📝 Conclusion':
   st.title('📝 Kesimpulan & Saran Pengembangan')
-  akurasi_persen = f"{artefak['akurasi']:.2%}"
   st.subheader('✅ Kesimpulan')
   st.write(
-      '1. Sistem prediksi cuaca untuk wilayah dataran tinggi Kota Soe, NTT'
-      ' berhasil dibangun menggunakan algoritma Random Forest Classifier'
-      f' dengan tingkat akurasi pengujian sebesar {akurasi_persen}.'
+      '1. Sistem prediksi cuaca Kota Soe (NTT) berhasil dibangun dengan'
+      ' algoritma Random Forest Classifier.'
   )
   st.write(
-      '2. Variabel curah hujan dan kelembapan udara merupakan indikator paling'
-      ' dominan dalam membedakan kondisi cuaca Cerah, Berawan, dan Hujan di'
-      ' Kabupaten Timor Tengah Selatan.'
+      f"2. Akurasi model pada data uji mencapai {artefak['akurasi']:.2%}."
   )
   st.write(
-      '3. Aplikasi interaktif berbasis Streamlit memudahkan pengguna melakukan'
-      ' eksplorasi data historis hingga simulasi prediksi cuaca secara'
-      ' langsung.'
+      '3. Parameter curah hujan dan kelembapan udara menjadi faktor utama'
+      ' penentu kondisi cuaca di wilayah Soe.'
   )
-
-  st.subheader('🚀 Saran Pengembangan')
-  st.write(
-      '- Integrasi Data Real-Time: Menghubungkan aplikasi dengan API prakiraan'
-      ' cuaca harian BMKG untuk pembaruan otomatis.'
-  )
-  st.write(
-      '- Penambahan Parameter: Menambahkan variabel tekanan udara dan radiasi'
