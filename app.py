@@ -1,7 +1,10 @@
-import joblib
+import os
 import numpy as np
 import pandas as pd
 import plotly.express as px
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.metrics import accuracy_score, classification_report, confusion_matrix
+from sklearn.model_selection import train_test_split
 import streamlit as st
 
 # Konfigurasi Halaman
@@ -9,39 +12,40 @@ st.set_page_config(
     page_title='Prediksi Cuaca Soe - NTT', page_icon='🌤️', layout='wide'
 )
 
-# Sedikit sentuhan CSS agar tampilan sidebar dan metrik lebih rapi
-st.markdown(
-    """
-<style>
-    [data-testid="stSidebar"] {
-        background-color: #161B26;
-    }
-    .stRadio > div {
-        gap: 8px;
-    }
-    .stRadio label {
-        font-size: 16px !important;
-        padding: 6px 10px;
-        border-radius: 8px;
-    }
-</style>
-""",
-    unsafe_allow_html=True,
-)
-
 
 @st.cache_data
 def load_data():
-  return pd.read_csv('data/cuaca_soe.csv')
+  # Cek path otomatis agar aman saat dijalankan di lokal maupun Streamlit Cloud
+  base_dir = os.path.dirname(os.path.abspath(__file__))
+  file_path = os.path.join(base_dir, 'data', 'cuaca_soe.csv')
+  return pd.read_csv(file_path).dropna()
 
 
 @st.cache_resource
-def load_model():
-  return joblib.load('models/model_cuaca.pkl')
+def train_and_load_model(df):
+  fitur = ['suhu_min', 'suhu_max', 'kelembapan', 'kecepatan_angin', 'curah_hujan']
+  X = df[fitur]
+  y = df['kondisi_cuaca']
+
+  X_train, X_test, y_train, y_test = train_test_split(
+      X, y, test_size=0.2, random_state=42
+  )
+  model = RandomForestClassifier(n_estimators=100, random_state=42)
+  model.fit(X_train, y_train)
+
+  y_pred = model.predict(X_test)
+  return {
+      'model': model,
+      'fitur': fitur,
+      'akurasi': accuracy_score(y_test, y_pred),
+      'cm': confusion_matrix(y_test, y_pred),
+      'report': classification_report(y_test, y_pred, output_dict=True),
+      'classes': model.classes_,
+  }
 
 
 df = load_data()
-artefak = load_model()
+artefak = train_and_load_model(df)
 model = artefak['model']
 
 # --- NAVIGASI SIDEBAR DENGAN IKON MENARIK ---
@@ -74,7 +78,6 @@ if menu == '🏠 Home':
   st.markdown('##### Berbasis Machine Learning (Random Forest Classifier)')
   st.markdown('---')
 
-  # Kartu Ringkasan Utama di Halaman Home
   col1, col2, col3, col4 = st.columns(4)
   col1.metric('📍 Lokasi', 'Kota Soe, TTS', '856 mdpl')
   col2.metric('📅 Rentang Data', '2021 – 2026', f'{len(df)} Hari')
@@ -284,5 +287,3 @@ elif menu == '📝 Conclusion':
     
     ### 🚀 Saran Pengembangan
     * **Integrasi Data Real-Time:** Menghubungkan aplikasi dengan API prakiraan cuaca harian BMKG untuk pembaruan otomatis.
-    * **Penambahan Parameter:** Menambahkan variabel tekanan udara dan radiasi matahari untuk meningkatkan akurasi prediksi jangka menengah.
-    """)
